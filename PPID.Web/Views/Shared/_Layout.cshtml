@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@(ViewData["Title"] != null ? $"{ViewData["Title"]} - " : "")PPID Jakarta</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+
+    <!-- Bootstrap 5 -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+
+    <!-- Tabler Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css" />
+
+    <!-- SweetAlert2 -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" />
+
+    <!-- Custom -->
+    <link rel="stylesheet" href="~/css/ppid.css" />
+
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body>
+
+@{
+    var roles = ViewBag.UserRoles as IList<string>;
+    var activeMenu = ViewData["ActiveMenu"]?.ToString();
+    var userInitial = User.Identity?.Name?.Substring(0, 1).ToUpper() ?? "A";
+    var userName = User.Identity?.Name?.Split('@')[0] ?? "";
+}
+
+<!-- Sidebar Overlay (mobile) -->
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+<div class="app-wrapper">
+
+    <!-- ── SIDEBAR ──────────────────────────────────────────────────────────── -->
+    <aside class="app-sidebar" id="appSidebar">
+        <div class="sidebar-brand">
+            <div class="brand-icon-wrap">🏛</div>
+            <div>
+                <div class="brand-name">PPID Jakarta</div>
+                <div class="brand-sub">DLH Prov. DKI Jakarta</div>
+            </div>
+            <button class="btn-sidebar-close d-xl-none ms-auto" onclick="toggleSidebar()">
+                <i class="ti ti-x"></i>
+            </button>
+        </div>
+
+        <div class="sidebar-user-card">
+            <div class="sidebar-avatar">@userInitial</div>
+            <div class="sidebar-user-info">
+                <div class="sidebar-user-name">@userName</div>
+                <div class="sidebar-user-role">@(roles?.FirstOrDefault() ?? "Pengguna")</div>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <div class="sidebar-section-label">Menu Utama</div>
+
+            <a href="/" class="sidebar-nav-item @(activeMenu == "Dashboard" ? "active" : "")">
+                <i class="ti ti-layout-dashboard"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="/Permohonan" class="sidebar-nav-item @(activeMenu == "Permohonan" ? "active" : "")">
+                <i class="ti ti-files"></i>
+                <span>Permohonan</span>
+            </a>
+            <a href="/Permohonan/Cek" class="sidebar-nav-item @(activeMenu == "Tracking" ? "active" : "")">
+                <i class="ti ti-radar"></i>
+                <span>Cek Status</span>
+            </a>
+
+            @if (User.IsInRole("SuperAdmin") || User.IsInRole("AdminPPID"))
+            {
+                <div class="sidebar-section-label mt-2">Administrasi</div>
+                <a href="/Admin/Pengguna" class="sidebar-nav-item @(activeMenu == "Pengguna" ? "active" : "")">
+                    <i class="ti ti-users"></i>
+                    <span>Manajemen Pengguna</span>
+                </a>
+            }
+        </nav>
+    </aside>
+
+    <!-- ── MAIN ─────────────────────────────────────────────────────────────── -->
+    <div class="app-main">
+
+        <!-- Topbar -->
+        <header class="app-topbar">
+            <div class="d-flex align-items-center gap-3">
+                <button class="topbar-hamburger d-xl-none" onclick="toggleSidebar()">
+                    <i class="ti ti-menu-2"></i>
+                </button>
+                <span class="topbar-subtitle d-none d-lg-block">Sistem Informasi Permohonan PPID</span>
+            </div>
+            <div class="dropdown">
+                <button class="topbar-user-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    <div class="topbar-avatar">@userInitial</div>
+                    <span class="d-none d-md-inline">@userName</span>
+                    <i class="ti ti-chevron-down" style="font-size:.75rem;"></i>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end shadow border-0">
+                    <li>
+                        <div class="px-3 py-2 border-bottom">
+                            <div class="fw-semibold" style="font-size:.85rem;">@User.Identity?.Name</div>
+                            <div class="text-muted" style="font-size:.72rem;">@(roles?.FirstOrDefault() ?? "")</div>
+                        </div>
+                    </li>
+                    <li>
+                        <a class="dropdown-item py-2" href="/Account/ChangePassword">
+                            <i class="ti ti-lock me-2 text-muted"></i>Ubah Password
+                        </a>
+                    </li>
+                    <li><hr class="dropdown-divider my-1" /></li>
+                    <li>
+                        <form method="post" action="/Account/Logout">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="dropdown-item py-2 text-danger">
+                                <i class="ti ti-logout me-2"></i>Keluar
+                            </button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
+        </header>
+
+        <!-- Content -->
+        <main class="app-content">
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show mb-4" role="alert">
+                    <i class="ti ti-circle-check me-2"></i>@TempData["Success"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+            @if (TempData["Error"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show mb-4" role="alert">
+                    <i class="ti ti-alert-circle me-2"></i>@TempData["Error"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+
+            @RenderBody()
+        </main>
+
+        <footer class="app-footer">
+            &copy; @DateTime.Now.Year Pemerintah Provinsi DKI Jakarta &mdash; Sistem Informasi PPID
+        </footer>
+    </div>
+</div>
+
+<!-- Scripts CDN -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+    function toggleSidebar() {
+        const sidebar = document.getElementById('appSidebar');
+        const overlay = document.getElementById('sidebarOverlay');
+        sidebar.classList.toggle('open');
+        overlay.classList.toggle('show');
+        document.body.classList.toggle('sidebar-open');
+    }
+</script>
+
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

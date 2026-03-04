@@ -1,0 +1,17 @@
+@using PPID.Core.Enums
+@model StatusPermohonan
+
+@{
+    var (label, css) = Model switch
+    {
+        StatusPermohonan.Diterima         => ("Diterima", "bg-label-info"),
+        StatusPermohonan.DiProses         => ("Di Proses", "bg-label-primary"),
+        StatusPermohonan.MenungguDokumen  => ("Menunggu Dokumen", "bg-label-warning"),
+        StatusPermohonan.Selesai          => ("Selesai", "bg-label-success"),
+        StatusPermohonan.Ditolak          => ("Ditolak", "bg-label-danger"),
+        StatusPermohonan.Banding          => ("Banding", "bg-label-secondary"),
+        _                                 => ("Unknown", "bg-label-secondary")
+    };
+}
+
+<span class="badge @css rounded-pill">@label</span>

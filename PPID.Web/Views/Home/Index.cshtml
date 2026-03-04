@@ -1,0 +1,137 @@
+@model PPID.Web.ViewModels.DashboardViewModel
+@using PPID.Core.Enums
+@{
+    ViewData["Title"] = "Dashboard";
+    ViewData["ActiveMenu"] = "Dashboard";
+}
+
+<!-- Stat Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <div class="stat-icon blue">📋</div>
+            <div>
+                <div class="stat-label">Total Permohonan</div>
+                <div class="stat-value">@Model.TotalPermohonan</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <div class="stat-icon yellow">⏳</div>
+            <div>
+                <div class="stat-label">Menunggu Proses</div>
+                <div class="stat-value" style="color:#d97706;">@(Model.Diterima + Model.DiProses)</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <div class="stat-icon green">✅</div>
+            <div>
+                <div class="stat-label">Selesai</div>
+                <div class="stat-value" style="color:#16a34a;">@Model.Selesai</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <div class="stat-icon red">🔴</div>
+            <div>
+                <div class="stat-label">Melewati SLA</div>
+                <div class="stat-value" style="color:#dc2626;">@Model.Overdue</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <!-- Permohonan Terbaru -->
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h6 class="card-title mb-0">Permohonan Terbaru</h6>
+                <a href="/Permohonan" class="btn btn-sm btn-outline-primary">Lihat Semua</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>No. Permohonan</th>
+                            <th>Pemohon</th>
+                            <th>Tgl</th>
+                            <th>Status</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.PermohonanTerbaru)
+                        {
+                            <tr>
+                                <td><span class="fw-semibold" style="font-size:.78rem;">@item.NomorPermohonan</span></td>
+                                <td>@item.Pemohon?.Nama</td>
+                                <td style="color:#94a3b8;font-size:.78rem;">@item.TanggalPermohonan.ToString("dd/MM/yy")</td>
+                                <td><partial name="_StatusBadge" model="@item.Status" /></td>
+                                <td>
+                                    <a href="/Permohonan/Detail/@item.Id"
+                                       class="btn btn-icon btn-sm btn-outline-secondary">
+                                        <i class="ti ti-eye"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                        @if (!Model.PermohonanTerbaru.Any())
+                        {
+                            <tr>
+                                <td colspan="5" class="text-center py-5" style="color:#94a3b8;">
+                                    <i class="ti ti-inbox" style="font-size:2rem;display:block;margin-bottom:8px;"></i>
+                                    Belum ada permohonan
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLA Alert -->
+    <div class="col-lg-4">
+        <div class="card h-100">
+            <div class="card-header" style="border-left:3px solid #dc2626;">
+                <h6 class="card-title mb-0" style="color:#dc2626;">
+                    <i class="ti ti-alert-triangle me-2"></i>Melewati Batas SLA
+                </h6>
+            </div>
+            @if (Model.PermohonanOverdue.Any())
+            {
+                <div class="card-body p-0">
+                    @foreach (var item in Model.PermohonanOverdue.Take(5))
+                    {
+                        var hariTerlambat = (DateTime.Now - item.TanggalJatuhTempo!.Value).Days;
+                        <div class="d-flex align-items-center justify-content-between px-4 py-3 border-bottom">
+                            <div>
+                                <div class="fw-semibold" style="font-size:.78rem;">@item.NomorPermohonan</div>
+                                <div style="font-size:.72rem;color:#94a3b8;">@item.Pemohon?.Nama</div>
+                            </div>
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="badge bg-label-danger">+@hariTerlambat hr</span>
+                                <a href="/Permohonan/Detail/@item.Id"
+                                   class="btn btn-icon btn-sm btn-outline-danger">
+                                    <i class="ti ti-arrow-right"></i>
+                                </a>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="card-body text-center py-5" style="color:#94a3b8;">
+                    <i class="ti ti-circle-check" style="font-size:2.5rem;display:block;margin-bottom:8px;color:#16a34a;"></i>
+                    <div style="font-size:.82rem;">Semua permohonan<br/>dalam batas SLA</div>
+                </div>
+            }
+        </div>
+    </div>
+</div>

@@ -1,0 +1,197 @@
+@model PPID.Web.ViewModels.DetailPermohonanViewModel
+@using PPID.Core.Enums
+@{
+    ViewData["Title"] = $"Detail - {Model.Permohonan.NomorPermohonan}";
+    ViewData["ActiveMenu"] = "Permohonan";
+    var p = Model.Permohonan;
+    var isOverdue = p.TanggalJatuhTempo.HasValue
+        && p.TanggalJatuhTempo < DateTime.Now
+        && p.Status != StatusPermohonan.Selesai
+        && p.Status != StatusPermohonan.Ditolak;
+}
+
+<div class="d-flex align-items-center gap-2 mb-4">
+    <a href="/Permohonan" class="btn btn-icon btn-outline-secondary btn-sm">
+        <i class="ti ti-arrow-left"></i>
+    </a>
+    <h5 class="mb-0">@p.NomorPermohonan</h5>
+    <partial name="_StatusBadge" model="@p.Status" />
+    @if (isOverdue)
+    {
+        <span class="badge bg-danger">⚠ Melewati SLA</span>
+    }
+</div>
+
+<div class="row g-4">
+    <!-- Info Pemohon -->
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header"><h6 class="mb-0"><i class="ti ti-user me-2"></i>Data Pemohon</h6></div>
+            <div class="card-body">
+                <table class="table table-sm table-borderless mb-0">
+                    <tr><th class="text-muted fw-normal" style="width:40%">Nama</th><td class="fw-semibold">@p.Pemohon?.Nama</td></tr>
+                    <tr><th class="text-muted fw-normal">NIK</th><td>@p.Pemohon?.NIK</td></tr>
+                    <tr><th class="text-muted fw-normal">Email</th><td>@p.Pemohon?.Email</td></tr>
+                    <tr><th class="text-muted fw-normal">No. Telepon</th><td>@p.Pemohon?.NoTelepon</td></tr>
+                    <tr><th class="text-muted fw-normal">Alamat</th><td>@p.Pemohon?.Alamat</td></tr>
+                    <tr><th class="text-muted fw-normal">Jenis Pemohon</th><td>@p.Pemohon?.JenisPemohon.ToString()</td></tr>
+                    @if (!string.IsNullOrEmpty(p.Pemohon?.NamaOrganisasi))
+                    {
+                        <tr><th class="text-muted fw-normal">Organisasi</th><td>@p.Pemohon?.NamaOrganisasi</td></tr>
+                    }
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Info Permohonan -->
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header"><h6 class="mb-0"><i class="ti ti-file-description me-2"></i>Data Permohonan</h6></div>
+            <div class="card-body">
+                <table class="table table-sm table-borderless mb-0">
+                    <tr><th class="text-muted fw-normal" style="width:40%">Tgl Permohonan</th><td>@p.TanggalPermohonan.ToString("dd MMMM yyyy")</td></tr>
+                    <tr>
+                        <th class="text-muted fw-normal">Jatuh Tempo (SLA)</th>
+                        <td class="@(isOverdue ? "text-danger fw-bold" : "")">
+                            @p.TanggalJatuhTempo?.ToString("dd MMMM yyyy")
+                            @if (isOverdue)
+                            { <span class="ms-1">⚠</span> }
+                        </td>
+                    </tr>
+                    <tr><th class="text-muted fw-normal">Jenis Informasi</th><td>@p.JenisInformasi.ToString().Replace("_", " ")</td></tr>
+                    <tr><th class="text-muted fw-normal">Metode</th><td>@p.MetodePengambilan.ToString().Replace("_", " ")</td></tr>
+                    <tr><th class="text-muted fw-normal">Format</th><td>@p.FormatInformasi.ToString()</td></tr>
+                    <tr>
+                        <th class="text-muted fw-normal">Petugas</th>
+                        <td>@(p.Petugas?.NamaLengkap ?? "<em class='text-muted'>Belum di-assign</em>")</td>
+                    </tr>
+                </table>
+                <hr />
+                <div class="mb-2">
+                    <div class="text-muted small fw-semibold mb-1">Informasi yang Diminta</div>
+                    <p class="mb-0">@p.InformasiYangDiminta</p>
+                </div>
+                <div>
+                    <div class="text-muted small fw-semibold mb-1">Tujuan Penggunaan</div>
+                    <p class="mb-0">@p.TujuanPenggunaan</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tracking Timeline -->
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header"><h6 class="mb-0"><i class="ti ti-timeline me-2"></i>Riwayat Status</h6></div>
+            <div class="card-body">
+                @if (p.RiwayatStatus.Any())
+                {
+                    <div class="timeline">
+                        @foreach (var riwayat in p.RiwayatStatus)
+                        {
+                            <div class="timeline-item pb-3 border-start border-2 border-primary ps-3 ms-2 position-relative">
+                                <div class="position-absolute" style="left:-7px;top:4px;width:12px;height:12px;border-radius:50%;background:#1a56db;"></div>
+                                <div class="fw-semibold small">
+                                    <partial name="_StatusBadge" model="@riwayat.StatusBaru" />
+                                </div>
+                                <div class="text-muted small mt-1">@riwayat.Keterangan</div>
+                                <div class="text-muted" style="font-size:.72rem;">
+                                    @riwayat.TanggalUpdate.ToString("dd/MM/yyyy HH:mm") &mdash; @riwayat.UpdatedByNama
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <p class="text-muted text-center py-4">Belum ada riwayat</p>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Actions Panel -->
+    @if (User.IsInRole("SuperAdmin") || User.IsInRole("AdminPPID") || User.IsInRole("Operator") || User.IsInRole("Verifikator"))
+    {
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header"><h6 class="mb-0"><i class="ti ti-settings me-2"></i>Tindak Lanjut</h6></div>
+                <div class="card-body">
+                    <!-- Update Status -->
+                    <form method="post" action="/Permohonan/UpdateStatus">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="PermohonanId" value="@p.Id" />
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Update Status</label>
+                            <select name="StatusBaru" class="form-select">
+                                @foreach (var s in Enum.GetValues<StatusPermohonan>())
+                                {
+                                    <option value="@((int)s)" selected="@(p.Status == s)">
+                                        @s.ToString().Replace("_", " ")
+                                    </option>
+                                }
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Keterangan <span class="text-danger">*</span></label>
+                            <textarea name="Keterangan" class="form-control" rows="3"
+                                      placeholder="Tuliskan keterangan perubahan status..." required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="ti ti-send me-1"></i> Simpan Status
+                        </button>
+                    </form>
+
+                    @if (User.IsInRole("SuperAdmin") || User.IsInRole("AdminPPID"))
+                    {
+                        <hr />
+                        <!-- Assign Petugas -->
+                        <form method="post" action="/Permohonan/AssignPetugas">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="permohonanId" value="@p.Id" />
+                            <div class="mb-2">
+                                <label class="form-label fw-semibold">Assign Petugas</label>
+                                <select name="petugasId" class="form-select">
+                                    <option value="">-- Pilih Petugas --</option>
+                                    @foreach (var petugas in Model.DaftarPetugas)
+                                    {
+                                        <option value="@petugas.Id" selected="@(p.PetugasId == petugas.Id)">
+                                            @petugas.NamaLengkap (@petugas.Jabatan)
+                                        </option>
+                                    }
+                                </select>
+                            </div>
+                            <button type="submit" class="btn btn-outline-secondary w-100">
+                                <i class="ti ti-user-check me-1"></i> Assign Petugas
+                            </button>
+                        </form>
+                    }
+                </div>
+            </div>
+
+            <!-- Dokumen -->
+            @if (p.Dokumen.Any())
+            {
+                <div class="card mt-3">
+                    <div class="card-header"><h6 class="mb-0"><i class="ti ti-paperclip me-2"></i>Dokumen Lampiran</h6></div>
+                    <ul class="list-group list-group-flush">
+                        @foreach (var dok in p.Dokumen)
+                        {
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <div>
+                                    <i class="ti ti-file me-2 text-muted"></i>
+                                    <span class="small">@dok.NamaFileAsli</span>
+                                    <span class="badge bg-label-secondary ms-1">@dok.JenisDokumen</span>
+                                </div>
+                                <a href="/@dok.PathFile" target="_blank" class="btn btn-sm btn-icon btn-outline-primary">
+                                    <i class="ti ti-download"></i>
+                                </a>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            }
+        </div>
+    }
+</div>

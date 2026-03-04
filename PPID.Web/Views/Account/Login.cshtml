@@ -1,0 +1,96 @@
+@model PPID.Web.ViewModels.LoginViewModel
+@{
+    ViewData["Title"] = "Masuk";
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login — PPID Jakarta</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css" />
+    <link rel="stylesheet" href="~/css/ppid.css" />
+</head>
+<body class="login-bg">
+
+<div class="login-card">
+    <!-- Header -->
+    <div class="text-center mb-4">
+        <div style="width:60px;height:60px;background:linear-gradient(135deg,#1d4ed8,#3b82f6);border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:1.75rem;margin:0 auto 16px;">
+            🏛
+        </div>
+        <h4 class="fw-bold mb-1" style="color:#1e293b;">PPID Jakarta</h4>
+        <p class="text-muted mb-0" style="font-size:.82rem;">
+            Sistem Informasi Permohonan PPID<br/>
+            Dinas Lingkungan Hidup Prov. DKI Jakarta
+        </p>
+    </div>
+
+    <!-- Error -->
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="alert alert-danger mb-3" style="font-size:.82rem;">
+            <i class="ti ti-alert-circle me-2"></i>
+            @foreach (var err in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+            {
+                <div>@err.ErrorMessage</div>
+            }
+        </div>
+    }
+
+    <!-- Form -->
+    <form method="post" action="/Account/Login?returnUrl=@ViewData["ReturnUrl"]">
+        @Html.AntiForgeryToken()
+
+        <div class="mb-3">
+            <label class="form-label">Email</label>
+            <div class="input-group">
+                <span class="input-group-text" style="background:#f8fafc;border-color:#e2e8f0;">
+                    <i class="ti ti-mail text-muted"></i>
+                </span>
+                <input asp-for="Email" class="form-control"
+                       placeholder="email@ppid.jakarta.go.id"
+                       style="border-left:none;"
+                       autocomplete="username" />
+            </div>
+            <span asp-validation-for="Email" class="text-danger" style="font-size:.75rem;"></span>
+        </div>
+
+        <div class="mb-4">
+            <label class="form-label">Password</label>
+            <div class="input-group">
+                <span class="input-group-text" style="background:#f8fafc;border-color:#e2e8f0;">
+                    <i class="ti ti-lock text-muted"></i>
+                </span>
+                <input asp-for="Password" class="form-control"
+                       placeholder="••••••••"
+                       style="border-left:none;"
+                       autocomplete="current-password" />
+            </div>
+            <span asp-validation-for="Password" class="text-danger" style="font-size:.75rem;"></span>
+        </div>
+
+        <div class="d-flex align-items-center justify-content-between mb-4">
+            <div class="form-check">
+                <input asp-for="RememberMe" class="form-check-input" />
+                <label asp-for="RememberMe" class="form-check-label" style="font-size:.82rem;">Ingat saya</label>
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100 py-2">
+            <i class="ti ti-login me-2"></i> Masuk ke Sistem
+        </button>
+    </form>
+
+    <p class="text-center text-muted mt-4 mb-0" style="font-size:.75rem;">
+        Lupa password? Hubungi administrator sistem.
+    </p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

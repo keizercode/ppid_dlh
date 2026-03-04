@@ -1,0 +1,150 @@
+@model PPID.Web.ViewModels.PermohonanIndexViewModel
+@using PPID.Core.Enums
+@{
+    ViewData["Title"] = "Daftar Permohonan";
+    ViewData["ActiveMenu"] = "Permohonan";
+}
+
+<div class="card rounded-3">
+    <div class="card-header d-flex flex-wrap gap-3 align-items-center justify-content-between">
+        <h5 class="card-title mb-0">Daftar Permohonan PPID</h5>
+        @if (User.IsInRole("SuperAdmin") || User.IsInRole("AdminPPID") || User.IsInRole("Operator"))
+        {
+            <a href="/Permohonan/Buat" class="btn btn-primary">
+                <i class="ti ti-plus me-1"></i> Tambah Permohonan
+            </a>
+        }
+    </div>
+
+    <!-- Filter -->
+    <div class="card-body border-bottom pb-3">
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold">Kata Kunci</label>
+                <input type="text" name="keyword" value="@Model.Filter.Keyword"
+                       class="form-control form-control-sm" placeholder="Nomor / Nama / Informasi..." />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold">Status</label>
+                <select name="status" class="form-select form-select-sm">
+                    <option value="">Semua Status</option>
+                    @foreach (var s in Enum.GetValues<StatusPermohonan>())
+                    {
+                        <option value="@((int)s)" selected="@(Model.Filter.Status == s)">
+                            @s.ToString().Replace("_", " ")
+                        </option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold">Dari Tanggal</label>
+                <input type="date" name="dariTanggal" value="@Model.Filter.DariTanggal?.ToString("yyyy-MM-dd")"
+                       class="form-control form-control-sm" />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold">Sampai Tanggal</label>
+                <input type="date" name="sampaiTanggal" value="@Model.Filter.SampaiTanggal?.ToString("yyyy-MM-dd")"
+                       class="form-control form-control-sm" />
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-primary btn-sm flex-fill">
+                    <i class="ti ti-search me-1"></i> Cari
+                </button>
+                <a href="/Permohonan" class="btn btn-outline-secondary btn-sm">Reset</a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Table -->
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th style="width:160px;">No. Permohonan</th>
+                    <th>Pemohon</th>
+                    <th>Informasi Diminta</th>
+                    <th style="width:120px;">Tgl Permohonan</th>
+                    <th style="width:100px;">Jatuh Tempo</th>
+                    <th style="width:120px;">Status</th>
+                    <th style="width:80px;">Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.Data)
+                {
+                    var isOverdue = item.TanggalJatuhTempo.HasValue
+                        && item.TanggalJatuhTempo < DateTime.Now
+                        && item.Status != StatusPermohonan.Selesai
+                        && item.Status != StatusPermohonan.Ditolak;
+
+                    <tr class="@(isOverdue ? "table-danger" : "")">
+                        <td>
+                            <span class="fw-semibold small">@item.NomorPermohonan</span>
+                            @if (isOverdue)
+                            {
+                                <i class="ti ti-alert-triangle text-danger ms-1" title="Melewati SLA"></i>
+                            }
+                        </td>
+                        <td>
+                            <div class="fw-semibold">@item.Pemohon?.Nama</div>
+                            <div class="text-muted small">@item.Pemohon?.Email</div>
+                        </td>
+                        <td>
+                            <span class="text-truncate d-block" style="max-width:250px;" title="@item.InformasiYangDiminta">
+                                @item.InformasiYangDiminta
+                            </span>
+                        </td>
+                        <td class="small text-muted">@item.TanggalPermohonan.ToString("dd/MM/yyyy")</td>
+                        <td class="small @(isOverdue ? "text-danger fw-bold" : "text-muted")">
+                            @item.TanggalJatuhTempo?.ToString("dd/MM/yyyy")
+                        </td>
+                        <td>
+                            <partial name="_StatusBadge" model="@item.Status" />
+                        </td>
+                        <td>
+                            <a href="/Permohonan/Detail/@item.Id" class="btn btn-sm btn-icon btn-outline-primary" title="Detail">
+                                <i class="ti ti-eye"></i>
+                            </a>
+                        </td>
+                    </tr>
+                }
+                @if (!Model.Data.Any())
+                {
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-5">
+                            <i class="ti ti-inbox fs-1 d-block mb-2"></i>
+                            Tidak ada data permohonan
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    @if (Model.TotalPages > 1)
+    {
+        <div class="card-footer d-flex justify-content-between align-items-center">
+            <small class="text-muted">
+                Menampilkan @((Model.Page - 1) * Model.PageSize + 1)–@(Math.Min(Model.Page * Model.PageSize, Model.TotalData))
+                dari @Model.TotalData data
+            </small>
+            <nav>
+                <ul class="pagination pagination-sm mb-0">
+                    <li class="page-item @(Model.Page <= 1 ? "disabled" : "")">
+                        <a class="page-link" href="?page=@(Model.Page - 1)&keyword=@Model.Filter.Keyword&status=@((int?)Model.Filter.Status)">‹</a>
+                    </li>
+                    @for (var i = Math.Max(1, Model.Page - 2); i <= Math.Min(Model.TotalPages, Model.Page + 2); i++)
+                    {
+                        <li class="page-item @(i == Model.Page ? "active" : "")">
+                            <a class="page-link" href="?page=@i&keyword=@Model.Filter.Keyword&status=@((int?)Model.Filter.Status)">@i</a>
+                        </li>
+                    }
+                    <li class="page-item @(Model.Page >= Model.TotalPages ? "disabled" : "")">
+                        <a class="page-link" href="?page=@(Model.Page + 1)&keyword=@Model.Filter.Keyword&status=@((int?)Model.Filter.Status)">›</a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    }
+</div>
